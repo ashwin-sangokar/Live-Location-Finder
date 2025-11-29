@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Location Finder</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+    }
+    header {
+      padding: 20px;
+      background: #1e1e1e;
+      color: #fff;
+      text-align: center;
+      font-size: 24px;
+    }
+    .container {
+      padding: 20px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    input {
+      width: 300px;
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      background: #007bff;
+      color: white;
+      border: none;
+    }
+    #map {
+      height: 500px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <header>Live Location Finder</header>
+
+  <div class="container">
+    <input type="text" id="placeInput" placeholder="Enter city or place name" />
+    <button onclick="searchLocation()">Find</button>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Initialize Map
+    var map = L.map('map').setView([20.5937, 78.9629], 5); // India default view
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+    }).addTo(map);
+
+    let marker;
+
+    async function searchLocation() {
+      const place = document.getElementById('placeInput').value;
+      if (!place) return alert('Enter a place name');
+
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+        place
+      )}&format=json`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.length === 0) {
+          alert('Location not found');
+          return;
+        }
+
+        const { lat, lon, display_name } = data[0];
+
+        // Update map
+        map.setView([lat, lon], 13);
+
+        // Remove old marker
+        if (marker) map.removeLayer(marker);
+
+        // Add new marker
+        marker = L.marker([lat, lon])
+          .addTo(map)
+          .bindPopup(`<b>${display_name}</b>`) 
+          .openPopup();
+      } catch (error) {
+        alert('Error fetching location');
+      }
+    }
+  </script>
+</body>
+</html>
